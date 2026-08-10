@@ -78,7 +78,7 @@
   }
 }
 </script>
-<link rel="stylesheet" href="assets/css/style.css?v=10">
+<link rel="stylesheet" href="assets/assets/css/style.css?v=11">
 </head>
 <body>
 <div class="container">
@@ -193,27 +193,27 @@
       <div class="field">
         <label>Basic salary (RM)</label>
         <input type="number" id="salary" value="0" min="0" oninput="calc()">
-        <small class="field-hint">&#9679; EPF &bull; SOCSO &bull; EIS &bull; PCB &bull; SKBBK</small>
+        <small class="field-hint">EPF &bull; SOCSO &bull; EIS &bull; SKBBK &bull; PCB</small>
       </div>
       <div class="field">
         <label>Allowances (RM)</label>
         <input type="number" id="allow" value="0" min="0" oninput="calc()">
-        <small class="field-hint">&#9679; EPF &bull; SOCSO &bull; EIS &bull; SKBBK &bull; PCB &mdash; exclude EPF-exempt allowances outside this system</small>
+        <small class="field-hint">EPF &bull; SOCSO &bull; EIS &bull; SKBBK &bull; PCB &mdash; exclude EPF-exempt items outside this system</small>
       </div>
       <div class="field">
         <label>Overtime (RM)</label>
         <input type="number" id="ot" value="0" min="0" oninput="calc()">
-        <small class="field-hint">&#9675; SOCSO &bull; EIS &bull; SKBBK &bull; PCB &mdash; not subject to EPF</small>
+        <small class="field-hint">SOCSO &bull; EIS &bull; SKBBK &bull; PCB &mdash; EPF exempt (excluded)</small>
       </div>
       <div class="field">
         <label>Bonus / commission (RM)</label>
         <input type="number" id="bonus" value="0" min="0" oninput="calc()">
-        <small class="field-hint">&#9679; EPF (Kt) &bull; PCB two-step MTD calculation</small>
+        <small class="field-hint">EPF (Kt) &bull; PCB two-step MTD &mdash; bonus EPF uses Kt formula</small>
       </div>
       <div class="field">
         <label>Benefit-In-Kind / VOLA (RM)</label>
         <input type="number" id="bik" value="0" min="0" oninput="calc()">
-        <small class="field-hint">&#9675; PCB only &mdash; not subject to EPF, SOCSO, EIS, SKBBK</small>
+        <small class="field-hint">PCB only &mdash; EPF, SOCSO, EIS, SKBBK exempt</small>
       </div>
     </div>
 
@@ -549,7 +549,7 @@
         <div class="tracker-item"><span class="ti-label">Employer rate (approx)</span><span class="ti-val">1.75%</span></div>
         <div class="tracker-item"><span class="ti-label">Employee rate (approx)</span><span class="ti-val">0.5%</span></div>
         <div class="tracker-item"><span class="ti-label">Lindung 24 Jam (local)</span><span class="ti-val">Voluntary <span class="tracker-status status-updated">Jul 2026</span></span></div>
-        <div class="tracker-item"><span class="ti-label">Lindung 24 Jam (foreign)</span><span class="ti-val">Mandatory 0.75% <span class="tracker-status status-new">Jun 2026</span></span></div>
+        <div class="tracker-item"><span class="ti-label">Lindung 24 Jam (foreign)</span><span class="ti-val" style="display:flex;align-items:center;gap:4px;flex-wrap:wrap">0.75% mandatory <span class="tracker-status status-new">Jun 2026</span></span></div>
         <div class="tracker-item"><span class="ti-label">Lindung Phase 2</span><span class="ti-val">1.00% (2028)</span></div>
         <div class="tracker-item"><span class="ti-label">Lindung Phase 3</span><span class="ti-val">1.25% (2031)</span></div>
       </div>
@@ -615,17 +615,17 @@
       <span class="ec-perk">Free HRMS compliance tips</span>
     </div>
     <form class="ec-form"
-          action="https://docs.google.com/forms/d/e/1FAIpQLSfIOaE51Mu_8rbmAyrH4ytct6DgTLTL3j8aQOXuEgFoX8BB-g/viewform?pli=1"
+          action="YOUR_GOOGLE_FORM_ACTION_URL"
           method="POST"
           target="_blank"
           onsubmit="handleEmailSubmit(event)">
       <input type="text"
-             name="entry.1949628940"
+             name="entry.YOUR_NAME_ENTRY_ID"
              placeholder="Your name"
              required
              autocomplete="name">
       <input type="email"
-             name="entry.1914218091"
+             name="entry.YOUR_EMAIL_ENTRY_ID"
              placeholder="Work email address"
              required
              autocomplete="email">
@@ -671,7 +671,7 @@
   <footer>MY Payroll Lab &mdash; Malaysia Statutory Checker &middot; mypayrolllab.com</footer>
 </div>
 
-<script src="script.js?v=10"></script>
+<script src="script.js?v=11"></script>
 <script>
 /* Register SW only on real deployed domain, not in preview environments */
 if('serviceWorker' in navigator &&

@@ -600,8 +600,8 @@ function calc(){
   document.getElementById('vr_epf_total_er').textContent= fmt(epf_total_er);
   document.getElementById('o_socso_ee').textContent = '- '+fmt(socso_ee);
   document.getElementById('o_eis_ee').textContent   = '- '+fmt(eis_ee);
-  document.getElementById('row_socso_ee').style.display = salary > 0 ? 'flex' : 'none';
-  document.getElementById('row_eis_ee').style.display   = salary > 0 ? 'flex' : 'none';
+  document.getElementById('row_socso_ee').style.display = socsoWage > 0 ? 'flex' : 'none';
+  document.getElementById('row_eis_ee').style.display   = socsoWage > 0 ? 'flex' : 'none';
   document.getElementById('o_pcb').textContent      = '- '+fmt(totalPCB);
   document.getElementById('o_pcb_a').textContent    = '- '+fmt(MTD_A);
   document.getElementById('o_pcb_addl').textContent = '- '+fmt(MTD_additional);
@@ -670,8 +670,8 @@ function calc(){
   document.getElementById('epf_bonus_er_row').style.display = epf_bonus_er > 0 ? 'flex' : 'none';
   document.getElementById('o_socso_er').textContent = fmt(socso_er);
   document.getElementById('o_eis_er').textContent   = fmt(eis_er);
-  document.getElementById('row_socso_er').style.display = salary > 0 ? 'flex' : 'none';
-  document.getElementById('row_eis_er').style.display   = salary > 0 ? 'flex' : 'none';
+  document.getElementById('row_socso_er').style.display = socsoWage > 0 ? 'flex' : 'none';
+  document.getElementById('row_eis_er').style.display   = socsoWage > 0 ? 'flex' : 'none';
   document.getElementById('o_er_total').textContent = fmt(erContribs);
   document.getElementById('o_total_cost').textContent = fmt(totalCost);
 

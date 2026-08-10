@@ -1,5 +1,5 @@
-/* MY Payroll Lab — Service Worker v10 */
-const CACHE = 'mypayrolllab-v10';
+/* MY Payroll Lab — Service Worker v11 */
+const CACHE = 'mypayrolllab-v11';
 
 /* Core app files — match your actual GitHub folder structure */
 const APP_ASSETS = [
