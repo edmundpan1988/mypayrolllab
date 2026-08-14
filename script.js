@@ -387,13 +387,29 @@ function calc(){
 
   /* ── SOCSO ──────────────────────────────────────────────────── */
   var socso_ee=0,socso_er=0;
-  /* SOCSO/EIS wage = salary + OT (OT is subject to SOCSO/EIS) */
-  if(nat==='local'){socso_ee=getSocso(socsoWage,true);socso_er=getSocso(socsoWage,false);}
-  else{socso_er=getSocso(socsoWage,false);}
+  /* SOCSO: below 60 = First + Second Schedule; 60+ = First Schedule only (no employee portion)
+     Employee (Second Schedule - Invalidity) stops at 60.
+     Employer (First Schedule - Employment Injury) continues at reduced rate.
+     First Schedule employer ≈ total_employer − employee_rate */
+  if(nat==='local'){
+    if(age==='below60'){
+      socso_ee = getSocso(socsoWage, true);
+      socso_er = getSocso(socsoWage, false);
+    } else {
+      socso_ee = 0; // No Second Schedule for age 60+
+      socso_er = Math.max(0, getSocso(socsoWage, false) - getSocso(socsoWage, true)); // First Schedule only
+    }
+  } else {
+    socso_er = getSocso(socsoWage, false); // Foreign: employer only regardless of age
+  }
 
   /* ── EIS ────────────────────────────────────────────────────── */
+  /* EIS stops completely at age 60 — no employee or employer contribution */
   var eis_ee=0,eis_er=0;
-  if(nat==='local'){eis_ee=getEis(socsoWage);eis_er=getEis(socsoWage);}
+  if(nat==='local' && age==='below60'){
+    eis_ee=getEis(socsoWage);
+    eis_er=getEis(socsoWage);
+  }
 
   /* ── Lindung 24 Jam (SKBBK) ─────────────────────────────────── */
   // From 9 Jul 2026: voluntary for local employees, mandatory for foreign workers
