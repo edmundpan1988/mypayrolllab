@@ -76,6 +76,19 @@ function fmt(n){return'RM '+parseFloat(n).toLocaleString('en-MY',{minimumFractio
 function roundUp5Cents(amount){ if(amount<=0) return 0; return Math.ceil((amount - 1e-9) * 20) / 20; } // LHDN: round PCB up to nearest 5 cents
 function getSocso(w,ee){if(w<=0)return 0;w=Math.min(w,6000);for(var r of SOCSO){if(w<=r[0])return ee?r[2]:r[1];}return ee?29.75:104.25}
 function getEis(w){if(w<=0)return 0;w=Math.min(w,6000);for(var r of EIS){if(w<=r[0])return r[1];}return 11.90}
+/* EPF Third Schedule: contribution is read from wage bands, not from the exact wage.
+   Up to RM5,000 = RM20 bands | RM5,000.01 - RM20,000 = RM100 bands | above RM20,000 = exact wage.
+   The band's upper limit is the wage used; contribution is rounded UP to the next ringgit. */
+function epfBandWage(w){
+  if(w<=0) return 0;
+  if(w<=5000) return Math.ceil(w/20)*20;
+  if(w<=20000) return Math.ceil(w/100)*100;
+  return w;
+}
+function epfContribution(w, rate){
+  var amt = epfBandWage(w)*rate;
+  return amt<=0 ? 0 : Math.ceil(amt - 1e-9);
+}
 function progressiveTax(c){
   for(var b of BRACKETS){if(c<=b.max)return b.base+Math.max(0,c-b.min)*b.rate;}
   return 528400+(c-2000000)*.30;
@@ -136,7 +149,9 @@ function buildExplanation(){
 
   /* Step 2 — EPF */
   var epfText = '<strong>EPF wage:</strong> ' + fmt(d.epfWage) +
-    ' (salary + allowances — OT, bonus & BIK excluded per EPF Act). SOCSO/EIS/SKBBK wage: '+fmt(d.socsoWage)+' (salary + allowances + OT). EPF deducted: ' + fmt(d.epf_ee) + ' mandatory' +
+    ' (salary + allowances — OT, bonus & BIK excluded per EPF Act)' +
+    (d.epfBand && d.epfBand!==d.epfWage ? ', read from EPF Third Schedule wage band up to '+fmt(d.epfBand) : '') +
+    '. SOCSO/EIS/SKBBK wage: '+fmt(d.socsoWage)+' (salary + allowances + OT). EPF deducted: ' + fmt(d.epf_ee) + ' mandatory' +
     (d.epf_vol_ee>0 ? ' + '+fmt(d.epf_vol_ee)+' voluntary' : '');
   if(d.bonus>0 && d.epf_bonus_ee>0){
     epfText += ' + '+fmt(d.epf_bonus_ee)+' on bonus (Kt)';
@@ -365,11 +380,11 @@ function calc(){
   var epf_ee=0,epf_er=0,epfEeRate='11%',epfErRate='13%';
   if(nat==='local'){
     if(age==='below60'){
-      epf_ee=Math.round(epfWage*0.11);
-      epf_er=epfWage<=5000?Math.round(epfWage*0.13):Math.round(epfWage*0.12);
+      epf_ee=epfContribution(epfWage,0.11);
+      epf_er=epfWage<=5000?epfContribution(epfWage,0.13):epfContribution(epfWage,0.12);
       epfErRate=epfWage<=5000?'13%':'12%';
     } else {
-      epf_ee=0;epf_er=Math.round(epfWage*0.04);
+      epf_ee=0;epf_er=epfContribution(epfWage,0.04);
       epfEeRate='0%';epfErRate='4%';
     }
   }
@@ -711,7 +726,7 @@ function calc(){
 
   /* ── Store snapshot for explanation engine ───────────────────── */
   lastCalc = {
-    gross, salary, allow, ot, bonus, bik, epfWage, socsoWage,
+    gross, salary, allow, ot, bonus, bik, epfWage, epfBand: epfBandWage(epfWage), socsoWage,
     epf_ee, epf_vol_ee, epf_bonus_ee, epf_total_ee,
     K1, K2, K2b, Kt, n, nPlus1,
     accGross, accPcb, accEpf,
