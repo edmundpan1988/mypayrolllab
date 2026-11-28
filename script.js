@@ -85,6 +85,7 @@ function epfBandWage(w){
   if(w<=20000) return Math.ceil(w/100)*100;
   return w;
 }
+function epfRoundUp(x){ return x<=0 ? 0 : Math.ceil(x - 1e-9); } // round up to next ringgit
 function epfContribution(w, rate){
   var amt = epfBandWage(w)*rate;
   return amt<=0 ? 0 : Math.ceil(amt - 1e-9);
@@ -149,8 +150,10 @@ function buildExplanation(){
 
   /* Step 2 — EPF */
   var epfText = '<strong>EPF wage:</strong> ' + fmt(d.epfWage) +
-    ' (salary + allowances — OT, bonus & BIK excluded per EPF Act)' +
-    (d.epfBand && d.epfBand!==d.epfWage ? ', read from EPF Third Schedule wage band up to '+fmt(d.epfBand) : '') +
+    ' (regular wages: salary + allowances — OT & BIK excluded per EPF Act)' +
+    (d.epfBonusMonth
+      ? '. Bonus month: EPF is worked out on the actual wages for the month ('+fmt(d.epfMonthWages)+', no table bands): employee '+(d.bEeRate*100).toFixed(0)+'%, employer '+(d.bErRate*100).toFixed(0)+'%'+(d.bErRate===0.13 ? ' (regular wages are RM5,000 or below, so 13% applies to the whole month even if the bonus takes it above RM5,000)' : '')+'. Both shares are added together and the total is rounded up to the next ringgit'
+      : (d.epfBand && d.epfBand!==d.epfWage ? ', read from EPF Third Schedule wage band up to '+fmt(d.epfBand) : '')) +
     '. SOCSO/EIS/SKBBK wage: '+fmt(d.socsoWage)+' (salary + allowances + OT). EPF deducted: ' + fmt(d.epf_ee) + ' mandatory' +
     (d.epf_vol_ee>0 ? ' + '+fmt(d.epf_vol_ee)+' voluntary' : '');
   if(d.bonus>0 && d.epf_bonus_ee>0){
@@ -451,12 +454,29 @@ function calc(){
   document.getElementById('r_oku').value = okuRelief;
   document.getElementById('oku_label').style.display = oku ? 'inline-block' : 'none';
 
-  /* ── Bonus EPF — actual deduction amounts ───────────────────── */
-  // Kt (PCB formula) is calculated later in the K1/K2/Kt block
+  /* -- Bonus EPF: worked out on the ACTUAL wages for the month (regular + bonus) --------
+     KWSP rule used here:
+       employee 11%; employer 13% if REGULAR wages are RM5,000 or below (even when the bonus pushes the
+       month above RM5,000), otherwise 12%.  Age 60+: employee 0%, employer 4%.
+       Employee + employer amounts are summed, then the TOTAL is rounded up to the next ringgit.
+     Employee share is rounded up on its own; employer share = rounded total - employee share.
+     The regular part uses the same actual-amount method, so bonus part = month total - regular part. */
   var epf_bonus_ee = 0, epf_bonus_er = 0, Kt = 0;
+  var epfBonusMonth = false, epfMonthWages = epfWage, bEeRate = 0, bErRate = 0;
   if(bonus > 0 && nat==='local'){
-    epf_bonus_ee = Math.round(bonus * 0.11);
-    epf_bonus_er = bonus <= 5000 ? Math.round(bonus * 0.13) : Math.round(bonus * 0.12);
+    epfBonusMonth = true;
+    epfMonthWages = epfWage + bonus;
+    bEeRate = age==='below60' ? 0.11 : 0;
+    bErRate = age==='below60' ? (epfWage<=5000 ? 0.13 : 0.12) : 0.04;
+    var mEeX = epfMonthWages*bEeRate, mErX = epfMonthWages*bErRate;       // whole month, exact
+    var mEe  = epfRoundUp(mEeX);
+    var mEr  = epfRoundUp(mEeX + mErX) - mEe;                              // sum first, then round up
+    var rEeX = epfWage*bEeRate, rErX = epfWage*bErRate;                    // regular part, exact
+    var rEe  = epfRoundUp(rEeX);
+    var rEr  = epfRoundUp(rEeX + rErX) - rEe;
+    epf_ee = rEe;  epf_er = rEr;                                           // "EPF mandatory" rows in a bonus month
+    epf_bonus_ee = Math.max(0, mEe - rEe);
+    epf_bonus_er = Math.max(0, mEr - rEr);
   }
   // Update totals to include bonus EPF
   var epf_regular = epf_ee + epf_vol_ee;       // for K1/K2 (RM4,000 cap)
@@ -726,7 +746,7 @@ function calc(){
 
   /* ── Store snapshot for explanation engine ───────────────────── */
   lastCalc = {
-    gross, salary, allow, ot, bonus, bik, epfWage, epfBand: epfBandWage(epfWage), socsoWage,
+    gross, salary, allow, ot, bonus, bik, epfWage, epfBand: epfBandWage(epfWage), epfBonusMonth, epfMonthWages, bEeRate, bErRate, socsoWage,
     epf_ee, epf_vol_ee, epf_bonus_ee, epf_total_ee,
     K1, K2, K2b, Kt, n, nPlus1,
     accGross, accPcb, accEpf,
