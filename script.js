@@ -152,7 +152,7 @@ function buildExplanation(){
   var epfText = '<strong>EPF wage:</strong> ' + fmt(d.epfWage) +
     ' (regular wages: salary + allowances — OT & BIK excluded per EPF Act)' +
     (d.epfBonusMonth
-      ? '. Bonus month: EPF is worked out on the actual wages for the month ('+fmt(d.epfMonthWages)+', no table bands): employee '+(d.bEeRate*100).toFixed(0)+'%, employer '+(d.bErRate*100).toFixed(0)+'%'+(d.bErRate===0.13 ? ' (regular wages are RM5,000 or below, so 13% applies to the whole month even if the bonus takes it above RM5,000)' : '')+'. Both shares are added together and the total is rounded up to the next ringgit'
+      ? '. Bonus month: EPF is worked out on the actual wages for the month ('+fmt(d.epfMonthWages)+', no table bands): employee '+(d.bEeRate*100).toFixed(0)+'%, employer '+(d.bErRate*100).toFixed(0)+'%'+(d.bErRate===0.13 ? ' (regular wages are RM5,000 or below, so 13% applies to the whole month even if the bonus takes it above RM5,000)' : '')+'. Each share (employee and employer) is rounded up to the next ringgit, never down'
       : (d.epfBand && d.epfBand!==d.epfWage ? ', read from EPF Third Schedule wage band up to '+fmt(d.epfBand) : '')) +
     '. SOCSO/EIS/SKBBK wage: '+fmt(d.socsoWage)+' (salary + allowances + OT). EPF deducted: ' + fmt(d.epf_ee) + ' mandatory' +
     (d.epf_vol_ee>0 ? ' + '+fmt(d.epf_vol_ee)+' voluntary' : '');
@@ -396,10 +396,10 @@ function calc(){
   var vol_ee_val=parseFloat(document.getElementById('vol_ee_val').value)||0;
   var vol_er_val=parseFloat(document.getElementById('vol_er_val').value)||0;
   var epf_vol_ee=0, epf_vol_er=0;
-  if(volState.ee==='pct')  epf_vol_ee=Math.round(epfWage*(vol_ee_val/100));
-  else if(volState.ee==='fixed') epf_vol_ee=Math.round(vol_ee_val);
-  if(volState.er==='pct')  epf_vol_er=Math.round(epfWage*(vol_er_val/100));
-  else if(volState.er==='fixed') epf_vol_er=Math.round(vol_er_val);
+  if(volState.ee==='pct')  epf_vol_ee=epfRoundUp(epfWage*(vol_ee_val/100));
+  else if(volState.ee==='fixed') epf_vol_ee=epfRoundUp(vol_ee_val);
+  if(volState.er==='pct')  epf_vol_er=epfRoundUp(epfWage*(vol_er_val/100));
+  else if(volState.er==='fixed') epf_vol_er=epfRoundUp(vol_er_val);
   var epf_total_ee = epf_ee + epf_vol_ee;
   var epf_total_er = epf_er + epf_vol_er;
 
@@ -458,8 +458,7 @@ function calc(){
      KWSP rule used here:
        employee 11%; employer 13% if REGULAR wages are RM5,000 or below (even when the bonus pushes the
        month above RM5,000), otherwise 12%.  Age 60+: employee 0%, employer 4%.
-       Employee + employer amounts are summed, then the TOTAL is rounded up to the next ringgit.
-     Employee share is rounded up on its own; employer share = rounded total - employee share.
+       EPF only ever rounds UP: employee and employer shares are each rounded up to the next ringgit.
      The regular part uses the same actual-amount method, so bonus part = month total - regular part. */
   var epf_bonus_ee = 0, epf_bonus_er = 0, Kt = 0;
   var epfBonusMonth = false, epfMonthWages = epfWage, bEeRate = 0, bErRate = 0;
@@ -470,10 +469,10 @@ function calc(){
     bErRate = age==='below60' ? (epfWage<=5000 ? 0.13 : 0.12) : 0.04;
     var mEeX = epfMonthWages*bEeRate, mErX = epfMonthWages*bErRate;       // whole month, exact
     var mEe  = epfRoundUp(mEeX);
-    var mEr  = epfRoundUp(mEeX + mErX) - mEe;                              // sum first, then round up
+    var mEr  = epfRoundUp(mErX);                                           // employer share rounds UP on its own
     var rEeX = epfWage*bEeRate, rErX = epfWage*bErRate;                    // regular part, exact
     var rEe  = epfRoundUp(rEeX);
-    var rEr  = epfRoundUp(rEeX + rErX) - rEe;
+    var rEr  = epfRoundUp(rErX);
     epf_ee = rEe;  epf_er = rEr;                                           // "EPF mandatory" rows in a bonus month
     epf_bonus_ee = Math.max(0, mEe - rEe);
     epf_bonus_er = Math.max(0, mEr - rEr);
